@@ -1,0 +1,4 @@
+.venv/
+__pycache__/
+travelmate-lora-adapter-v2/
+*.zip

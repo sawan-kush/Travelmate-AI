@@ -1,0 +1,18 @@
+# TravelMate AI
+
+A travel support chatbot: Qwen2.5-1.5B-Instruct with a LoRA adapter, RAG over policies.md, FastAPI backend in main.py.
+
+## API
+POST /chat
+Request: {"message": "DL456 status"}
+Response: {"reply": "Flight DL456 is on time.", "seconds": 12.2}
+
+## Constraints
+- Replies take about 10 to 30 seconds on CPU.
+- There is no conversation history; each message is answered on its own.
+- Sample data only: booking BK9876, flights DL456 and SQ421.
+- There is no CORS setup and no route that serves the UI. Serve index.html from FastAPI at / and keep the /chat contract unchanged.
+- The adapter folder is not in the repository. Without it, build the UI against a mocked /chat.
+
+## UI task
+index.html is a first version of the chat page. Improve it to production-grade SaaS quality: consistent design, responsive on desktop, tablet and mobile, every control working, with loading, success, error, empty and disabled states, no console errors, no unnecessary dependencies.
