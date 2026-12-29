@@ -5,6 +5,8 @@ from pathlib import Path
 
 import torch
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from peft import PeftModel
 from pydantic import BaseModel
 from sentence_transformers import SentenceTransformer
@@ -102,3 +104,15 @@ def chat(request: ChatRequest):
     start = time.time()
     reply = answer(request.message)
     return {"reply": reply, "seconds": round(time.time() - start, 1)}
+
+
+DIST_DIR = BASE_DIR / "frontend" / "dist"
+
+if DIST_DIR.is_dir():
+    app.mount("/assets", StaticFiles(directory=DIST_DIR / "assets"), name="assets")
+
+    @app.get("/", include_in_schema=False)
+    @app.get("/assistant", include_in_schema=False)
+    @app.get("/evaluation", include_in_schema=False)
+    def frontend():
+        return FileResponse(DIST_DIR / "index.html")

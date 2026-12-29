@@ -2,3 +2,5 @@
 __pycache__/
 travelmate-lora-adapter-v2/
 *.zip
+node_modules/
+frontend/dist/

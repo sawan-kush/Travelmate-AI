@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+:root { color-scheme: light; --bg: #f7f6f2; --surface: #fff; --ink: #151515; --muted: #55534e; --line: #e4e1da; --link: #2547d0; }
+.dark { color-scheme: dark; --bg: #121214; --surface: #1c1c20; --ink: #f2f1ee; --muted: #b1aea8; --line: #313137; --link: #9db1ff; }
+
+@theme inline {
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-ink: var(--ink); --color-muted: var(--muted);
+  --color-line: var(--line); --color-link: var(--link); --color-signal: #ffb37a; --color-night: #151515;
+  --font-sans: "Inter Tight", system-ui, sans-serif; --font-display: "Inter Tight", system-ui, sans-serif; --font-serif: "Instrument Serif", Georgia, serif;
+}
+
+@layer base {
+  body { @apply bg-bg font-sans text-ink antialiased; }
+  h1, h2, h3 { @apply font-display font-bold tracking-tight; }
+  h1 em, h2 em { @apply block font-serif font-normal tracking-normal; }
+  h1 { @apply text-5xl leading-none sm:text-6xl lg:text-6xl; }
+  h2 { @apply text-3xl leading-tight sm:text-5xl; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.5; }
+  :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center rounded-full bg-night px-6 py-3 font-semibold text-white hover:opacity-85 dark:bg-signal dark:text-night; }
+  .chip { @apply shrink-0 rounded-full border border-line bg-surface px-4 py-2 text-ink text-left text-sm hover:border-link aria-pressed:border-link aria-pressed:bg-link aria-pressed:text-bg; }
+  .dots { background-image: radial-gradient(var(--line) 1.5px, transparent 1.5px); background-size: 22px 22px; }
+  .card { @apply rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-black/5; }
+  .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .enter { animation: enter 0.25s ease-out; }
+  .dot { animation: blink 1.2s infinite; }
+  .flow { animation: flow 0.8s linear infinite; }
+  .route { transition: background-color 0.25s, border-color 0.25s, transform 0.25s; }
+}
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+@keyframes blink { 50% { opacity: 0.25; } }
+@keyframes flow { to { stroke-dashoffset: -12; } }
