@@ -6,5 +6,5 @@ const api = 'http://127.0.0.1:8000'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: { proxy: { '^/chat$': api, '^/docs': api, '^/openapi.json$': api } },
+  server: { proxy: { '^/chat(/stream)?$': api, '^/docs': api, '^/openapi.json$': api } },
 })

@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sentence_transformers import SentenceTransformer
@@ -83,7 +83,7 @@ def flight_reply(flight_no):
     return f"Flight {flight_no} is {status}."
 
 
-def answer(question):
+def answer(question, respond=generate):
     upper = question.upper()
     if re.fullmatch(r"\W*(HI|HII+|HELLO|HEY|GOOD (MORNING|AFTERNOON|EVENING))( THERE)?\W*", upper):
         return "Hello! How can I assist you today?"
@@ -101,7 +101,7 @@ def answer(question):
     system = SYSTEM_PROMPT + "\n\nAnswer using only these policies:\n" + "\n\n".join(retrieve(question))
     for booking_id in ids:
         system += f"\n\nBooking record {booking_id}: {json.dumps(bookings.get(booking_id, 'not found'))}"
-    return generate(system, question)
+    return respond(system, question)
 
 
 try:
@@ -121,6 +121,57 @@ def chat(request: ChatRequest):
     start = time.time()
     reply = answer(request.message)
     return {"reply": reply, "seconds": round(time.time() - start, 1)}
+
+
+streamed = {}
+
+
+def stream_model(system, question):
+    key = (system, question)
+    if key in streamed:
+        yield streamed[key]
+        return
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": question}]
+    body = json.dumps({
+        "model": OLLAMA_MODEL,
+        "prompt": tokenizer.apply_chat_template(messages, add_generation_prompt=True, tokenize=False),
+        "raw": True,
+        "stream": True,
+        "keep_alive": -1,
+        "options": {"temperature": 0, "num_predict": 120, "num_ctx": 2048, "stop": ["<|im_end|>"]},
+    }).encode()
+    request = urllib.request.Request(OLLAMA_URL, data=body, headers={"Content-Type": "application/json"})
+    reply = ""
+    with urllib.request.urlopen(request, timeout=110) as response:
+        for line in response:
+            part = json.loads(line)
+            if "error" in part:
+                raise OSError(part["error"])
+            token = part.get("response", "")
+            reply += token
+            if token:
+                yield token
+            if part.get("done"):
+                if len(streamed) >= 128:
+                    streamed.clear()
+                streamed[key] = reply
+                return
+    raise OSError("The reply was cut off.")
+
+
+@app.post("/chat/stream")
+def chat_stream(request: ChatRequest):
+    def events():
+        start = time.time()
+        try:
+            result = answer(request.message, stream_model)
+            for token in [result] if isinstance(result, str) else result:
+                yield json.dumps({"token": token}) + "\n"
+            yield json.dumps({"seconds": round(time.time() - start, 1)}) + "\n"
+        except (OSError, ValueError):
+            yield json.dumps({"error": "The model server is unavailable. Check that Ollama is running."}) + "\n"
+
+    return StreamingResponse(events(), media_type="application/x-ndjson")
 
 
 DIST_DIR = BASE_DIR / "frontend" / "dist"

@@ -22,7 +22,7 @@ function Waiting({ since }: { since: number }) {
       <span aria-hidden className="mr-2">{[0, 1, 2].map((i) => <span key={i} className="dot inline-block" style={{ animationDelay: `${i * 0.2}s` }}>●</span>)}</span>
       Writing a reply
       <span aria-hidden>, {Math.max(0, Math.floor((now - since) / 1000))}s</span>
-      <span className="block text-sm text-muted">Replies usually take 10 to 30 seconds.</span>
+      <span className="block text-sm text-muted">Replies usually take 5 to 10 seconds.</span>
     </p>
   )
 }
@@ -72,7 +72,9 @@ export function Assistant({ chat }: { chat: Chat }) {
               </p>
               <div className={`enter w-fit max-w-[85%] rounded-2xl rounded-bl-sm border px-4 py-3 [overflow-wrap:anywhere] ${item.status === 'error' ? 'border-red-600' : 'border-line bg-bg'}`}>
                 <span className="sr-only">TravelMate AI: </span>
-                {item.status === 'pending' && <Waiting since={item.startedAt} />}
+                {item.status === 'pending' && (item.partial
+                  ? <p className="whitespace-pre-wrap">{item.partial}<span aria-hidden className="dot ml-1 inline-block">▍</span></p>
+                  : <Waiting since={item.startedAt} />)}
                 {item.status === 'done' && (
                   <>
                     <p className="whitespace-pre-wrap">{item.reply || 'The assistant sent an empty reply.'}</p>
