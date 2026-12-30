@@ -1,5 +1,6 @@
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import torch
@@ -22,7 +23,12 @@ config.setdefault("torch_dtype", "float16")
 config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
 del model
 
+LLAMA_DIR = BASE_DIR / "llama.cpp"
+if not LLAMA_DIR.is_dir():
+    subprocess.run(["git", "clone", "--depth", "1", "https://github.com/ggml-org/llama.cpp", str(LLAMA_DIR)], check=True)
+subprocess.run([sys.executable, str(LLAMA_DIR / "convert_hf_to_gguf.py"), str(MERGED_DIR), "--outfile", str(BASE_DIR / "travelmate-q8.gguf"), "--outtype", "q8_0"], check=True)
+
 modelfile = BASE_DIR / "Modelfile"
-modelfile.write_text('FROM ./merged-model\nPARAMETER stop "<|im_end|>"\n', encoding="utf-8")
-subprocess.run(["ollama", "create", "travelmate", "--quantize", "q4_K_M", "-f", str(modelfile)], check=True, cwd=BASE_DIR)
+modelfile.write_text('FROM ./travelmate-q8.gguf\nPARAMETER stop "<|im_end|>"\n', encoding="utf-8")
+subprocess.run(["ollama", "create", "travelmate", "-f", str(modelfile)], check=True, cwd=BASE_DIR)
 print("Done. Model 'travelmate' is ready.")
