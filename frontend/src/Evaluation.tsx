@@ -1,9 +1,9 @@
 const tests = [
   {
     title: 'First adapter',
-    size: 'Small test: 15 examples',
+    size: 'Small test: 39 examples',
     columns: ['Measure', 'Base', 'Fine-tuned'],
-    rows: [['ROUGE-L', '0.123', '0.62'], ['Clean answers', '0/15', '11/15']],
+    rows: [['ROUGE-L', '0.234', '0.72'], ['Clean answers', '0/39', '35/39']],
   },
   {
     title: 'Retrained adapter with RAG',

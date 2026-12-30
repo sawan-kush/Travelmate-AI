@@ -4,3 +4,9 @@ travelmate-lora-adapter-v2/
 *.zip
 node_modules/
 frontend/dist/
+merged-model/
+Modelfile
+llama.cpp/
+*.gguf
+main_backup.py
+apply_latency_fix.py
